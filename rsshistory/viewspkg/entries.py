@@ -729,17 +729,36 @@ def entry_add_ext(request):
         return p.render("summary_present.html")
 
 
+
+def try_finding_entry(link_url):
+    objects = LinkDataController.objects
+    entries = objects.filter(link=link_url)
+    if entries.exists():
+        return entries[0]
+
+
+def find_entry(link_url):
+    """
+     - I have checked if www version exists, or http version
+     - it takes a very long time for long links 
+     - we verify exact that is input
+     - if we add here, we will make a better checks later, with ignore case, etc
+    """
+    link = link_url
+    entry = try_finding_entry(link)
+    if entry:
+        return entry
+
+
 def entry_is(request):
     p = SimpleViewPage(request)
     if not p.is_allowed():
         return redirect("{}:missing-rights".format(LinkDatabase.name))
 
     link = request.GET["link"]
+    entry = find_entry(link)
 
     data = {}
-    wrapper = EntryWrapper(link=link)
-
-    entry = wrapper.get()
 
     if entry:
         data["status"] = True

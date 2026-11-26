@@ -33,7 +33,7 @@ class BaseLinkDataModel(models.Model):
     link = models.CharField(max_length=1000, unique=True)
 
     # URL of source, might be RSS source
-    source_url = models.CharField(blank=True, max_length=2000)
+    source_url = models.CharField(blank=True, max_length=2000, null=True)
 
     title = models.CharField(max_length=1000, null=True, blank=True)
     description = models.TextField(max_length=1000, null=True, blank=True)

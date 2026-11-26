@@ -743,7 +743,7 @@ class EntryGenericPlugin(object):
 
         url_location = UrlLocation(self.entry.link)
 
-        if url_location:
+        if url_location and url_location.is_web_link():
             buttons.append(
                 EntryButton(
                     self.user,

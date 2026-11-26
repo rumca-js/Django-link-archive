@@ -143,7 +143,7 @@ class SourceDataModel(models.Model):
     export_to_cms = models.BooleanField(
         default=False, help_text="Entries from this source are eligible to export to CMS"
     )
-    remove_after_days = models.IntegerField(
+    days_to_remove_entries = models.IntegerField(
         default=0, help_text="Remove entries after [x] days"
     )
     language = models.CharField(max_length=10, blank=True)  # inherited into entries
@@ -155,6 +155,19 @@ class SourceDataModel(models.Model):
 
     auto_tag = models.CharField(
         max_length=1000, blank=True, help_text="Automatic tag for new entries"
+    )
+
+    auto_update_favicon = models.BooleanField(default=True)
+    auto_add_to_read_later = models.BooleanField(default=False)
+    notify_new_entries = models.BooleanField(default=False)
+    notify_errors = models.BooleanField(default=False)
+
+    xpath = models.CharField(max_length=100, blank=True, help_text="If configured, adds only links which match this python regular expression pattern. Can handle , as delimiter")
+
+    proxy_location = models.CharField(
+        max_length=200,
+        blank=True,
+        help_text="Proxy location for the source. Proxy location will be used instead of normal processing.",
     )
 
     entries_backgroundcolor_alpha = models.FloatField(
@@ -174,16 +187,6 @@ class SourceDataModel(models.Model):
         validators=[MinValueValidator(0), MaxValueValidator(1)],
         help_text="Alpha of entire entry",
     )
-
-    xpath = models.CharField(max_length=100, blank=True, help_text="If configured, adds only links which match this python regular expression pattern. Can handle , as delimiter")
-
-    proxy_location = models.CharField(
-        max_length=200,
-        blank=True,
-        help_text="Proxy location for the source. Proxy location will be used instead of normal processing.",
-    )
-
-    auto_update_favicon = models.BooleanField(default=True)
 
     credentials = models.ForeignKey(
         Credentials,
@@ -282,17 +285,17 @@ class SourceDataModel(models.Model):
     def get_export_names():
         return [
             "id",
+            "enabled",
             "url",
             "title",
             "category_name",
             "subcategory_name",
             "export_to_cms",
-            "remove_after_days",
             "language",
             "age",
             "favicon",
-            "enabled",
             "fetch_period",
+            "days_to_remove_entries",
             "source_type",
             "proxy_location",
         ]
@@ -310,17 +313,17 @@ class SourceDataModel(models.Model):
         return sorted(
             [
                 "id",
+                "enabled",
                 "url",
                 "title",
                 "category_name",
                 "subcategory_name",
                 "export_to_cms",
-                "remove_after_days",
                 "language",
                 "age",
                 "favicon",
-                "enabled",
                 "fetch_period",
+                "days_to_remove_entries",
                 "source_type",
                 "proxy_location",
                 "category__category_id",
@@ -333,6 +336,7 @@ class SourceDataModel(models.Model):
 
 class SourceOperationalData(models.Model):
     date_fetched = models.DateTimeField(null=True)
+    date_successful_fetch = models.DateTimeField(null=True)
     import_seconds = models.IntegerField(null=True)
     number_of_entries = models.IntegerField(null=True)
     page_hash = models.BinaryField(max_length=30, null=True)  # TODO Move to entry?

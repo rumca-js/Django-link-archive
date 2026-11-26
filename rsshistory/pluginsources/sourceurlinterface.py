@@ -122,8 +122,8 @@ class SourceUrlInterface(object):
         return props
 
     def fix_props(self, url_ex, input_props):
-        if "remove_after_days" not in input_props:
-            input_props["remove_after_days"] = 0
+        if "days_to_remove_entries" not in input_props:
+            input_props["days_to_remove_entries"] = 0
         if "fetch_period" not in input_props:
             input_props["fetch_period"] = "3600"
         if "age" not in input_props:

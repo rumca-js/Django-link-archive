@@ -98,7 +98,7 @@ class EntryDataBuilder(object):
         if not self.is_enabled_to_store_link():
             return
 
-        wrapper = EntryWrapper(link=self.link)
+        wrapper = EntryWrapper(link=self.link, ignore_case=False)
         entry = wrapper.get()
         if entry:
             self.result = entry
@@ -165,7 +165,7 @@ class EntryDataBuilder(object):
         if not self.is_enabled_to_store_link():
             return
 
-        wrapper = EntryWrapper(link=self.link)
+        wrapper = EntryWrapper(link=self.link, ignore_case=False)
         obj = wrapper.get()
         if obj:
             self.result = obj
@@ -265,7 +265,7 @@ class EntryDataBuilder(object):
         if self.is_too_old():
             return
 
-        wrapper = EntryWrapper(link=self.link)
+        wrapper = EntryWrapper(link=self.link, ignore_case=False)
         entry = wrapper.get()
         if entry:
             self.result = entry
@@ -308,7 +308,7 @@ class EntryDataBuilder(object):
         date = None
         if "date_published" in self.link_data:
             date = self.link_data["date_published"]
-        wrapper = EntryWrapper(link=self.link_data["link"], date=date)
+        wrapper = EntryWrapper(link=self.link_data["link"], date=date, ignore_case=False)
         entry = wrapper.get()
 
         if entry:
@@ -373,6 +373,7 @@ class EntryDataBuilder(object):
             date=new_link_data["date_published"],
             user=self.user,
             strict_ids=self.strict_ids,
+            ignore_case=False
         )
 
         entry = wrapper.create(new_link_data)

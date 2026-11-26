@@ -62,7 +62,7 @@ class SourceDataController(SourceDataModel):
         return True
 
     def get_days_to_remove(self):
-        days = self.remove_after_days
+        days = self.days_to_remove_entries
         return days
 
     def get_long_description(self):
@@ -288,14 +288,13 @@ class SourceDataController(SourceDataModel):
         if not self.enabled:
             return
 
-        return
-
         from .entrywrapper import EntryWrapper
+        from .entries import LinkDataController
 
         self.enabled = False
         self.save()
 
-        entries = LinkDataModel.objects.filter(link=self.url)
+        entries = LinkDataController.objects.filter(link=self.url)
         if entries.exists():
             for entry in entries:
                 w = EntryWrapper(entry=entry)
@@ -315,8 +314,8 @@ class SourceDataController(SourceDataModel):
             self.subcategory = data["subcategory"]
         if "export_to_cms" in data:
             self.export_to_cms = data["export_to_cms"]
-        if "remove_after_days" in data:
-            self.remove_after_days = data["remove_after_days"]
+        if "days_to_remove_entries" in data:
+            self.days_to_remove_entries = data["days_to_remove_entries"]
         if "language" in data:
             self.language = data["language"]
         if "favicon" in data:
@@ -474,8 +473,8 @@ class SourceDataBuilder(object):
             self.link_data["enabled"] = conf.default_source_state
             if "source_type" not in self.link_data:
                 self.link_data["source_type"] = SourceDataModel.SOURCE_TYPE_RSS
-            if "remove_after_days" not in self.link_data:
-                self.link_data["remove_after_days"] = 2
+            if "days_to_remove_entries" not in self.link_data:
+                self.link_data["days_to_remove_entries"] = 2
             if "category_name" not in self.link_data:
                 self.link_data["category_name"] = "New"
             if "subcategory_name" not in self.link_data:

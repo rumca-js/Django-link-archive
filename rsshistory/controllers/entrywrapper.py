@@ -21,7 +21,7 @@ class EntryWrapper(object):
     Provides API to make links more uniform (http vs https)
     """
 
-    def __init__(self, link=None, date=None, entry=None, user=None, strict_ids=False):
+    def __init__(self, link=None, date=None, entry=None, user=None, strict_ids=False, ignore_case=False):
         """
         if strict_ids is true, then we use link_data "ids"
         """
@@ -29,6 +29,7 @@ class EntryWrapper(object):
         self.entry = entry
         self.user = user
         self.strict_ids = strict_ids
+        self.ignore_case = ignore_case
 
         self.link = None
         if self.entry:
@@ -78,6 +79,8 @@ class EntryWrapper(object):
                 return obj
 
     def get_from_db(self, objects):
+        """
+        """
         if self.link.startswith("http"):
             p = UrlLocation(self.link)
 
@@ -87,26 +90,38 @@ class EntryWrapper(object):
             if p.get_domain_only().startswith("www."):
                 link_url = p.get_protocol_url("https")
                 link_url = link_url.replace("www.", "")
-                entry_objs = objects.filter(link=link_url)
+                if self.ignore_case:
+                    entry_objs = objects.filter(link__iexact=link_url)
+                else:
+                    entry_objs = objects.filter(link=link_url)
 
                 if entry_objs.exists() and not entry_objs[0].is_dead():
                     return entry_objs[0]
 
                 link_url = p.get_protocol_url("http")
                 link_url = link_url.replace("www.", "")
-                entry_objs = objects.filter(link=link_url)
+                if self.ignore_case:
+                    entry_objs = objects.filter(link__iexact=link_url)
+                else:
+                    entry_objs = objects.filter(link=link_url)
 
                 if entry_objs.exists() and not entry_objs[0].is_dead():
                     return entry_objs[0]
 
             link_https = p.get_protocol_url("https")
-            https_objs = objects.filter(link=link_https)
+            if self.ignore_case:
+                https_objs = objects.filter(link__iexact=link_https)
+            else:
+                https_objs = objects.filter(link=link_https)
 
             if https_objs.exists() and not https_objs[0].is_dead():
                 return https_objs[0]
 
             link_http = p.get_protocol_url("http")
-            http_objs = objects.filter(link=link_http)
+            if self.ignore_case:
+                http_objs = objects.filter(link__iexact=link_http)
+            else:
+                http_objs = objects.filter(link=link_http)
 
             if http_objs.exists() and not http_objs[0].is_dead():
                 return http_objs[0]
@@ -120,7 +135,10 @@ class EntryWrapper(object):
             if http_objs.exists():
                 return http_objs[0]
 
-        objs = objects.filter(link=self.link)
+        if self.ignore_case:
+            objs = objects.filter(link__iexact=self.link)
+        else:
+            objs = objects.filter(link=self.link)
         if objs.exists():
             return objs[0]
 

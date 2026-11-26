@@ -692,31 +692,25 @@ class BackgroundJobController(BackgroundJob):
             return entries[0]
 
     def cleanup(cfg):
+        from ..threadprocessors import processor_from_id
+        processors_infos = settings.PROCESSORS_INFO
+        processors_map = {}
+
+        for processors_info in processors_infos:
+            processor_class = processor_from_id(processors_info[1])
+            processors_map[processors_info[1]] = processor_class(processors_list=processors_infos)
+
+        """
         jobs = BackgroundJobController.objects.all()
         for job in jobs:
-            is_valid = BackgroundJobController.is_job_valid(job)
-
-            if not is_valid:
-                AppLogging.error(f"Removing job:{job}. The job, or processors are incorrectly configured")
-                job.delete()
-
-    def is_job_valid(job):
-        from ..threadprocessors import processor_from_id
-
-        processors_infos = settings.PROCESSORS_INFO
-
-        picked_up = False
-        for processors_info in processors_infos:
-            processor = processor_from_id(processors_info[1])
-            if processor:
-                processor_obj = processor(processors_list=processors_infos)
+            for processor in processors_map:
                 conditions = processor_obj.get_query_conditions()
 
-                filtered = BackgroundJobController.objects.filter(Q(id=job.id) & conditions)
-                if filtered.exists():
-                    picked_up = True
-
-        return picked_up
+                is_job_filtered = BackgroundJobController.objects.filter(Q(id=job.id) & conditions)
+                if not is_job_filtered.exists():
+                    AppLogging.error(f"Removing job:{job}. The job, or processors are incorrectly configured")
+                    job.delete()
+        """
 
     def truncate(cfg):
         if "enabled" in cfg:

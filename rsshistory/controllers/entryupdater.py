@@ -89,7 +89,7 @@ class EntryUpdater(object):
         if responses and remote_url.url in responses:
             this_response = responses[remote_url.url]
         else:
-            this_response = reponse
+            this_response = response
 
         response_section = RemoteServer.read_properties_section("Response", all_properties)
 
@@ -100,7 +100,8 @@ class EntryUpdater(object):
             else:
                 entry.date_last_modified = DateUtils.get_datetime_now_utc()
 
-            entry.status_code = this_response.get_status_code()
+            if this_response:
+                entry.status_code = this_response.get_status_code()
 
             entry.body_hash = remote_url.get_body_hash()
             entry.contents_hash = remote_url.get_hash()
@@ -496,7 +497,7 @@ class EntryUpdater(object):
         if responses and remote_url.url in responses:
             this_response = responses[remote_url.url]
         else:
-            this_response = reponse
+            this_response = response
 
         if this_response and this_response.is_valid():
             if entry.date_dead_since is not None:
