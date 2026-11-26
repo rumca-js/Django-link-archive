@@ -207,6 +207,9 @@ class EntryRules(models.Model):
 
         return status
 
+    def get_url_rules(url):
+        return EntryRules.get_rules_for(url=url)
+
     def get_rules_for(url=None, entry=None):
         result = []
         conditions = Q(enabled=True)
@@ -292,7 +295,10 @@ class EntryRules(models.Model):
         @returns True if entry is deleted
         """
         for rule in EntryRules.objects.filter(enabled=True):
-            rule.check_rule(entry)
+            if not entry.id:
+                return True
+            if rule.check_rule(entry):
+                return True
 
     def attemp_delete(entry, entry_rule=None):
         if not entry.is_removable():

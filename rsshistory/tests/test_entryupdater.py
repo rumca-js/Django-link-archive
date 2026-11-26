@@ -42,7 +42,7 @@ class EntryUpdaterTest(FakeInternetTestCase):
             url="https://youtube.com",
             title="YouTube",
             export_to_cms=True,
-            remove_after_days=1,
+            days_to_remove_entries=1,
         )
 
         entry = LinkDataController.objects.create(
@@ -82,7 +82,7 @@ class EntryUpdaterTest(FakeInternetTestCase):
             url="https://youtube.com",
             title="YouTube",
             export_to_cms=True,
-            remove_after_days=1,
+            days_to_remove_entries=1,
         )
 
         entry = LinkDataController.objects.create(
@@ -120,7 +120,7 @@ class EntryUpdaterTest(FakeInternetTestCase):
             url="https://youtube.com",
             title="YouTube",
             export_to_cms=True,
-            remove_after_days=1,
+            days_to_remove_entries=1,
         )
 
         entry = LinkDataController.objects.create(
@@ -158,7 +158,7 @@ class EntryUpdaterTest(FakeInternetTestCase):
             url="http://youtube.com",
             title="YouTube",
             export_to_cms=True,
-            remove_after_days=1,
+            days_to_remove_entries=1,
         )
 
         entry = LinkDataController.objects.create(
@@ -194,7 +194,7 @@ class EntryUpdaterTest(FakeInternetTestCase):
             url="http://youtube.com",
             title="YouTube",
             export_to_cms=True,
-            remove_after_days=1,
+            days_to_remove_entries=1,
         )
 
         entry = LinkDataController.objects.create(
@@ -230,7 +230,7 @@ class EntryUpdaterTest(FakeInternetTestCase):
             url="https://youtube.com",
             title="YouTube",
             export_to_cms=True,
-            remove_after_days=1,
+            days_to_remove_entries=1,
         )
 
         entry = LinkDataController.objects.create(
@@ -271,7 +271,7 @@ class EntryUpdaterTest(FakeInternetTestCase):
             url="https://youtube.com",
             title="YouTube",
             export_to_cms=True,
-            remove_after_days=1,
+            days_to_remove_entries=1,
         )
 
         entry = LinkDataController.objects.create(
@@ -314,7 +314,7 @@ class EntryUpdaterTest(FakeInternetTestCase):
             url="https://youtube.com",
             title="YouTube",
             export_to_cms=True,
-            remove_after_days=1,
+            days_to_remove_entries=1,
         )
 
         entry = LinkDataController.objects.create(
@@ -359,7 +359,7 @@ class EntryUpdaterTest(FakeInternetTestCase):
             url="https://youtube.com",
             title="YouTube",
             export_to_cms=True,
-            remove_after_days=1,
+            days_to_remove_entries=1,
         )
 
         entry = LinkDataController.objects.create(
@@ -403,7 +403,7 @@ class EntryUpdaterTest(FakeInternetTestCase):
             url="https://youtube.com",
             title="YouTube",
             export_to_cms=True,
-            remove_after_days=1,
+            days_to_remove_entries=1,
         )
 
         entry = LinkDataController.objects.create(
@@ -449,7 +449,7 @@ class EntryUpdaterTest(FakeInternetTestCase):
             url="https://youtube.com",
             title="YouTube",
             export_to_cms=True,
-            remove_after_days=1,
+            days_to_remove_entries=1,
         )
 
         entry = LinkDataController.objects.create(
@@ -491,7 +491,7 @@ class EntryUpdaterTest(FakeInternetTestCase):
             url="https://casino.com",
             title="YouTube",
             export_to_cms=True,
-            remove_after_days=1,
+            days_to_remove_entries=1,
         )
 
         EntryRules.objects.create(
@@ -534,7 +534,7 @@ class EntryUpdaterTest(FakeInternetTestCase):
             url="https://youtube.com",
             title="YouTube",
             export_to_cms=True,
-            remove_after_days=1,
+            days_to_remove_entries=1,
         )
 
         EntryRules.objects.create(
@@ -575,7 +575,7 @@ class EntryUpdaterTest(FakeInternetTestCase):
             url="https://youtube.com",
             title="YouTube",
             export_to_cms=True,
-            remove_after_days=1,
+            days_to_remove_entries=1,
         )
 
         entry = LinkDataController.objects.create(
@@ -617,7 +617,7 @@ class EntryUpdaterTest(FakeInternetTestCase):
             url="https://youtube.com",
             title="YouTube",
             export_to_cms=True,
-            remove_after_days=1,
+            days_to_remove_entries=1,
         )
 
         entry = LinkDataController.objects.create(
@@ -667,7 +667,7 @@ class EntryUpdaterTest(FakeInternetTestCase):
             url="https://youtube.com",
             title="YouTube",
             export_to_cms=True,
-            remove_after_days=1,
+            days_to_remove_entries=1,
         )
 
         entry = LinkDataController.objects.create(
@@ -704,7 +704,7 @@ class EntryUpdaterTest(FakeInternetTestCase):
             url="https://youtube.com",
             title="YouTube",
             export_to_cms=True,
-            remove_after_days=1,
+            days_to_remove_entries=1,
         )
 
         entry = LinkDataController.objects.create(
@@ -745,7 +745,7 @@ class EntryUpdaterTest(FakeInternetTestCase):
             url="https://youtube.com",
             title="YouTube",
             export_to_cms=True,
-            remove_after_days=1,
+            days_to_remove_entries=1,
         )
 
         entry = LinkDataController.objects.create(
@@ -782,7 +782,7 @@ class EntryUpdaterTest(FakeInternetTestCase):
             url="https://youtube.com",
             title="YouTube",
             export_to_cms=True,
-            remove_after_days=1,
+            days_to_remove_entries=1,
         )
 
         entry = LinkDataController.objects.create(
@@ -827,7 +827,7 @@ class EntryUpdaterTest(FakeInternetTestCase):
             url="https://youtube.com",
             title="YouTube",
             export_to_cms=True,
-            remove_after_days=1,
+            days_to_remove_entries=1,
         )
 
         entry = LinkDataController.objects.create(
@@ -876,7 +876,7 @@ class EntryUpdaterTest(FakeInternetTestCase):
             url="https://youtube.com",
             title="YouTube",
             export_to_cms=True,
-            remove_after_days=1,
+            days_to_remove_entries=1,
         )
 
         entry = LinkDataController.objects.create(

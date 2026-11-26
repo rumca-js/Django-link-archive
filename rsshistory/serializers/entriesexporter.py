@@ -356,15 +356,19 @@ def entry_to_json(user_config, entry, with_tags=False, with_social=False, with_v
 
         json_entry["tags"] = list(tags)
 
-        user_tags = set()
-        user_tags_objects = UserTags.objects.filter(user = user_config.user, entry=entry)
-        for tag in user_tags_objects:
-           user_tags.add(tag.tag)
+        if entry.id:
+            user_tags = set()
+            user_tags_objects = UserTags.objects.filter(user = user_config.user, entry=entry)
+            for tag in user_tags_objects:
+               user_tags.add(tag.tag)
 
-        json_entry["user_tags"] = list(tags)
+            json_entry["user_tags"] = list(tags)
 
-    bookmarks = UserBookmarks.objects.filter(user=user_config.user, entry=entry)
-    json_entry["user_bookmarked"] = bookmarks.count() > 0
+            bookmarks = UserBookmarks.objects.filter(user=user_config.user, entry=entry)
+            json_entry["user_bookmarked"] = bookmarks.count() > 0
+        else:
+            json_entry["user_tags"] = []
+            json_entry["user_bookmarked"] = False
 
     if with_social:
         social = SocialData.get_from_model(entry)

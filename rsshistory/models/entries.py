@@ -207,6 +207,8 @@ class BaseLinkDataController(BaseLinkDataModel):
 
     def get_absolute_url(self):
         """Returns the URL to access a particular author instance."""
+        if not self.id:
+            return ""
 
         if self.is_archive_entry():
             return reverse(

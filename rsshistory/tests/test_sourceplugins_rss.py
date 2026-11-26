@@ -9,6 +9,7 @@ class BaseRssPluginTest(FakeInternetTestCase):
     def setUp(self):
         self.disable_web_pages()
         self.setup_configuration()
+        MockRequestCounter.mock_page_requests = 0
 
         self.source_rss = SourceDataController.objects.create(
             url="https://www.youtube.com/feeds/videos.xml?channel_id=SAMTIMESAMTIMESAMTIMESAM",

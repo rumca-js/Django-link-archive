@@ -24,6 +24,8 @@ class LinkDataController(LinkDataModel):
 
     def get_absolute_url(self):
         """Returns the URL to access a particular author instance."""
+        if not self.id:
+            return ""
         if self.is_archive_entry():
             return reverse(
                 "{}:entry-archive-detail".format(LinkDatabase.name), args=[str(self.id)]
@@ -35,6 +37,8 @@ class LinkDataController(LinkDataModel):
 
     def get_edit_url(self):
         """Returns the URL to access a particular author instance."""
+        if not self.id:
+            return ""
 
         return reverse("{}:entry-edit".format(LinkDatabase.name), args=[str(self.id)])
 

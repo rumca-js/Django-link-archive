@@ -72,7 +72,7 @@ class SourceDataControllerTest(FakeInternetTestCase):
             title="YouTube",
         )
 
-        SourceOperationalData.objects.create(source_obj=source, consecutive_errors=30)
+        SourceOperationalData.objects.create(source=source, consecutive_errors=30)
 
         date_fetched = DateUtils.from_string("2023-03-03;16:34", "%Y-%m-%d;%H:%M")
         ahash = calculate_hash("test")

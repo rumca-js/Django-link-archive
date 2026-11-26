@@ -105,15 +105,15 @@ class BaseJsonPluginTest(FakeInternetTestCase):
 
         self.assertEqual(
             sources[1].proxy_location,
-            "https://instance.com/apps/rsshistory/source-json/100",
+            "https://instance.com/apps/rsshistory/api/source/100",
         )
         self.assertEqual(
             sources[2].proxy_location,
-            "https://instance.com/apps/rsshistory/source-json/101",
+            "https://instance.com/apps/rsshistory/api/source/101",
         )
         self.assertEqual(
             sources[3].proxy_location,
-            "https://instance.com/apps/rsshistory/source-json/102",
+            "https://instance.com/apps/rsshistory/api/source/102",
         )
 
         # Links are not imported

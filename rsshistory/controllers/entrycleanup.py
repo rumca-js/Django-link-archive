@@ -288,11 +288,10 @@ class EntriesCleanup(object):
         not_permanent_condition = Q(bookmarked=False, permanent=False)
         dead_condition = Q(date_dead_since__isnull=False)
         page_rating_votes_exists = Q(page_rating_votes__gt=0)
-        # status_conditions_nok = self.get_stale_status_condition()
+        status_conditions_nok = self.get_stale_status_condition()
 
         result_condition = (
-            # not_permanent_condition & status_conditions_nok & ~page_rating_votes_exists
-            not_permanent_condition & dead_condition & ~page_rating_votes_exists
+            not_permanent_condition & dead_condition & status_conditions_nok & ~page_rating_votes_exists
         )
 
         if days != 0:

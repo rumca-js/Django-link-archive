@@ -28,7 +28,7 @@ class UserTagsTest(TestCase):
             url="https://youtube.com",
             title="YouTube",
             export_to_cms=True,
-            remove_after_days=1,
+            days_to_remove_entries=1,
         )
 
         self.entry = LinkDataController.objects.create(
@@ -163,7 +163,7 @@ class UserCompactedTagsTest(TestCase):
             url="https://youtube.com",
             title="YouTube",
             export_to_cms=True,
-            remove_after_days=1,
+            days_to_remove_entries=1,
         )
 
         self.entry1 = LinkDataController.objects.create(
@@ -233,7 +233,7 @@ class CompactedTagsTest(TestCase):
             url="https://youtube.com",
             title="YouTube",
             export_to_cms=True,
-            remove_after_days=1,
+            days_to_remove_entries=1,
         )
 
         self.entry = LinkDataController.objects.create(

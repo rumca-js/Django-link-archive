@@ -147,11 +147,17 @@ class SourceGenericPlugin(SourcePluginInterface):
 
     def get_hash(self):
         if self.response is None:
+            self.get_contents()
+
+        if self.response is None:
             return
 
         return self.response.get_hash()
 
     def get_body_hash(self):
+        if self.response is None:
+            self.get_contents()
+
         if self.response is None:
             return
 
@@ -230,6 +236,8 @@ class SourceGenericPlugin(SourcePluginInterface):
         BackgroundJobController.link_add(link_str, source=source, tag=tag)
 
     def is_link_ok_to_add(self, link):
+        if isinstance(link, dict):
+            link = link.get("link")
         if link is None:
             return False
         if link == "":

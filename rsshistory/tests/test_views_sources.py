@@ -356,7 +356,7 @@ class SourcesViewsTests(FakeInternetTestCase):
             language="en",
         )
 
-        SourceOperationalData.objects.create(source_obj=source)
+        SourceOperationalData.objects.create(source=source)
 
         BackgroundJobController.objects.create(
             job=BackgroundJobController.JOB_PROCESS_SOURCE, subject=str(source.id)

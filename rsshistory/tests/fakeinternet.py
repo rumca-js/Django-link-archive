@@ -107,11 +107,20 @@ class FakeInternetTestCase(TestCase):
     def disable_web_pages(self):
         WebLogger.web_logger = AppLogging
 
+        RemoteServer.get_page_data = self.get_getj
         RemoteServer.get_getj = self.get_getj
+        RemoteServer.get_social = self.get_socialj
         RemoteServer.get_socialj = self.get_socialj
+        RemoteServer.get_feeds = self.get_feedsj
         RemoteServer.get_feedsj = self.get_feedsj
+        RemoteServer.get_ping = self.get_pingj
         RemoteServer.get_pingj = self.get_pingj
+        RemoteServer.get_info = self.get_infoj
         RemoteServer.get_infoj = self.get_infoj
+        RemoteServer.get_link = self.get_linkj
+        RemoteServer.get_linkj = self.get_linkj
+        RemoteServer.get_scan_links = self.get_scanlinks
+        RemoteServer.get_scanlinks = self.get_scanlinks
 
         UrlHandler.ping = FakeInternetTestCase.ping
         # TODO this is not needed any more
@@ -145,7 +154,7 @@ class FakeInternetTestCase(TestCase):
         #AppLogging.error("stack", stack=True)
         if url:
             print("FakeInternet:get_getj: Url:{}".format(url))
-        elif request.url:
+        elif request and request.url:
             print("FakeInternet:get_getj: Url:{}".format(request.url))
 
         if url and not request:
@@ -161,12 +170,25 @@ class FakeInternetTestCase(TestCase):
     def get_socialj(self, request=None, url=None):
         if url:
             print("FakeInternet:get_socialj: Url:{}".format(url))
-        elif request.url:
+        elif request and request.url:
             print("FakeInternet:get_socialj: Url:{}".format(request.url))
+            url = request.url
         MockRequestCounter.requested(url=url)
 
         data = FakeInternetData(url)
         return data.get_socialj(url)
+
+    def get_linkj(self, request=None, url=None, settings=None):
+        if url is None and request is not None:
+            url = request.url
+        data = FakeInternetData(url)
+        return data.get_linkj(url)
+
+    def get_scanlinks(self, request=None, url=None):
+        if url is None and request is not None:
+            url = request.url
+        data = FakeInternetData(url)
+        return data.get_linkj(url)
 
     def get_feedsj(self, request=None, url=None):
         if url:
