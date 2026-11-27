@@ -148,8 +148,8 @@ class SocialDataTest(FakeInternetTestCase):
         # call tested function
         social_data = SocialData.update(entry)
 
-        self.assertTrue(social_data)
-        self.assertTrue(social_data.stars)
+        self.assertIsNotNone(social_data)
+        self.assertEqual(social_data.stars, 5)
 
     def test_update__youtube(self):
         entry = LinkDataController.objects.create(
@@ -161,12 +161,133 @@ class SocialDataTest(FakeInternetTestCase):
             language="en",
         )
 
-        social_data = SocialData.objects.create(view_count=1, entry=entry)
+        # pre-existing record — should be replaced
+        SocialData.objects.create(view_count=1, entry=entry)
 
         # call tested function
         social_data = SocialData.update(entry)
 
-        self.assertTrue(social_data)
+        self.assertIsNotNone(social_data)
+        self.assertEqual(social_data.view_count, 15)
+        self.assertEqual(social_data.thumbs_up, 1)
+        self.assertEqual(social_data.thumbs_down, 0)
+
+    def test_update__reddit(self):
+        entry = LinkDataController.objects.create(
+            link="https://www.reddit.com/r/redditdev/comments/1hw8p3j/i_used_the_reddit_api_to_save_myself_time_with_my",
+            title="The second link",
+            bookmarked=False,
+            date_published=DateUtils.from_string("2023-03-03;16:34", "%Y-%m-%d;%H:%M"),
+            language="en",
+        )
+
+        # call tested function
+        social_data = SocialData.update(entry)
+
+        self.assertIsNotNone(social_data)
+        self.assertEqual(social_data.upvote_ratio, 5)
+
+    def test_update__hackernews(self):
+        entry = LinkDataController.objects.create(
+            link="https://news.ycombinator.com/item?id=12345",
+            title="HN story",
+            bookmarked=False,
+            date_published=DateUtils.from_string("2023-03-03;16:34", "%Y-%m-%d;%H:%M"),
+            language="en",
+        )
+
+        # call tested function
+        social_data = SocialData.update(entry)
+
+        self.assertIsNotNone(social_data)
+        self.assertEqual(social_data.upvote_diff, 5)
+
+    def test_update__all_none(self):
+        """When every metric returned by the server is None, no record is created."""
+        from unittest.mock import patch, MagicMock
+        import webtoolkit.socialdata as sd
+
+        entry = LinkDataController.objects.create(
+            source_url="https://youtube.com",
+            link="https://youtube.com/watch?v=allnone",
+            title="All-none test",
+            bookmarked=False,
+            date_published=DateUtils.from_string("2023-03-03;16:34", "%Y-%m-%d;%H:%M"),
+            language="en",
+        )
+
+        empty_social = sd.SocialData()  # all fields default to None, len == 0
+
+        with patch(
+            "webtoolkit.RemoteUrl.get_social_properties", return_value=empty_social
+        ):
+            result = SocialData.update(entry)
+
+        self.assertIsNone(result)
+        self.assertFalse(SocialData.objects.filter(entry=entry).exists())
+
+    def test_update__unsupported_domain(self):
+        """Unsupported domains should not invoke the remote server via is_supported."""
+        entry = LinkDataController.objects.create(
+            source_url="https://notsupported.com",
+            link="https://notsupported.com/article/123",
+            title="Unsupported domain",
+            bookmarked=False,
+            date_published=DateUtils.from_string("2023-03-03;16:34", "%Y-%m-%d;%H:%M"),
+            language="en",
+        )
+
+        result = SocialData.get(entry)
+
+        self.assertIsNone(result)
+        self.assertFalse(SocialData.objects.filter(entry=entry).exists())
+
+    def test_update__remote_server_down(self):
+        """When the crawling server is unreachable, get_from_server returns None."""
+        from unittest.mock import patch
+
+        entry = LinkDataController.objects.create(
+            source_url="https://youtube.com",
+            link="https://youtube.com/watch?v=serverdown",
+            title="Server down test",
+            bookmarked=False,
+            date_published=DateUtils.from_string("2023-03-03;16:34", "%Y-%m-%d;%H:%M"),
+            language="en",
+        )
+
+        with patch(
+            "rsshistory.controllers.SystemOperationController.is_remote_server_down",
+            return_value=True,
+        ):
+            result = SocialData.update(entry)
+
+        self.assertIsNone(result)
+        self.assertFalse(SocialData.objects.filter(entry=entry).exists())
+
+    def test_update__replaces_existing(self):
+        """Calling update() on an entry with an existing record deletes the old one."""
+        entry = LinkDataController.objects.create(
+            source_url="https://youtube.com",
+            link="https://youtube.com/watch?v=replacetest",
+            title="Replace test",
+            bookmarked=False,
+            date_published=DateUtils.from_string("2023-03-03;16:34", "%Y-%m-%d;%H:%M"),
+            language="en",
+        )
+
+        # Insert a stale record
+        old_record = SocialData.objects.create(view_count=999, entry=entry)
+        old_pk = old_record.pk
+
+        # call tested function
+        new_record = SocialData.update(entry)
+
+        self.assertIsNotNone(new_record)
+        self.assertEqual(new_record.view_count, 15)
+        # Old record must be gone
+        self.assertFalse(SocialData.objects.filter(pk=old_pk).exists())
+        # Exactly one record for this entry
+        self.assertEqual(SocialData.objects.filter(entry=entry).count(), 1)
 
     def test_cleanup(self):
         entry = LinkDataController.objects.create(

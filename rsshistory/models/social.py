@@ -3,8 +3,7 @@ from django.db import DataError
 
 from datetime import timedelta
 from utils.dateutils import DateUtils
-from webtoolkit import RemoteServer, RemoteUrl, UrlLocation
-import webtoolkit
+from webtoolkit import RemoteUrl, UrlLocation
 
 from .entries import LinkDataModel
 from .system import AppLogging
@@ -135,52 +134,62 @@ class SocialData(models.Model):
 
             return social_data
 
+    _SOCIAL_MODEL_FIELDS = {
+        "thumbs_up",
+        "thumbs_down",
+        "view_count",
+        "rating",
+        "upvote_ratio",
+        "upvote_diff",
+        "upvote_view_ratio",
+        "stars",
+        "followers_count",
+    }
+
     def get_from_server(entry):
         """
-        Returns social data from server
+        Returns social data from server via RemoteUrl.get_social_properties().
+        Returns a dict of model-compatible fields with the entry attached,
+        or None if the remote server is down / no metrics were returned.
         """
         from ..configuration import Configuration
         from ..controllers import SystemOperationController
 
         config = Configuration.get_object().config_entry
 
-        if config.remote_webtools_server_location:
-            controller = SystemOperationController()
-            if controller.is_remote_server_down():
-                raise IOError("Remote server is down")
+        if not config.remote_webtools_server_location:
+            return None
 
-            link = config.remote_webtools_server_location
-            remote_server = RemoteServer(remote_server=link, client_id=config.instance_title)
-            index = 0
-            while True:
-                index += 1
-                if index > 4:
-                    raise IOError(f"Could not obtain response from server about link entry ID:{entry.id} entry link:{entry.link} ")
+        controller = SystemOperationController()
+        if controller.is_remote_server_down():
+            return None
 
-                json_obj = remote_server.get_socialj(url=entry.link)
-                if not json_obj:
-                    raise IOError("Invalid social data response from remote server - no json object")
+        remote_url = RemoteUrl(
+            url=entry.link,
+            remote_server_location=config.remote_webtools_server_location,
+            client_id=config.instance_title,
+        )
+        social_data = remote_url.get_social_properties()
 
-                if len(json_obj) == 0:
-                    raise IOError("Invalid social data response from remote server - json object length is null")
+        if len(social_data) == 0:
+            return None
 
-                if isinstance(json_obj, list):
-                    # it should be map, not list
-                    url = RemoteUrl(url=entry.link, all_properties=json_obj)
-                    status_code = url.get_status_code()
-                    if status_code == webtoolkit.HTTP_STATUS_CODE_SERVER_TOO_MANY_REQUESTS:
-                        continue
+        if social_data.errors:
+            for error in social_data.errors:
+                AppLogging.warning(
+                    "SocialData error for entry ID:{} link:{} — {}".format(
+                        entry.id, entry.link, error
+                    )
+                )
 
-                    # raise IOError(f"Invalid social data response from remote server - a list. Entry id:{entry.id} link:{entry.link} status_code:{status_code}")
-                    return
-
-                break
-
-            if SocialData.is_all_none(json_obj):
-                return
-
-            json_obj["entry"] = entry
-            return json_obj
+        raw = social_data.to_dict()
+        filtered = {
+            key: value
+            for key, value in raw.items()
+            if key in SocialData._SOCIAL_MODEL_FIELDS
+        }
+        filtered["entry"] = entry
+        return filtered
 
     def is_all_none(json_obj):
         """

@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "Django-link-archive"
-version = "2.26.11"
+version = "2.26.12"
 description = "Link Archive"
 authors = ["Iwan Grozny <renegat@renegat0x0.ddns.net>"]
 license = "GPL3"
