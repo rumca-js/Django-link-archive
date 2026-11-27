@@ -11,7 +11,7 @@
 .PHONY: createtables createtables-minimal createtables-celery createsuperuser installsysdeps configuresysdeps
 .PHONY: run run-celery run-server run-web-server run-minimal run-crawlee-server 
 .PHONY: update update-instances static migrate reformat oncommit test create-companion-app
-.PHONY: clear clear-crawlee-files clear-celery backfiles
+.PHONY: clear clear-crawlee-files clear-celery backfiles test-module
 
 CP = cp
 PROJECT_NAME = linklibrary
@@ -113,7 +113,10 @@ migrate:
 update: update-instances migrate static
 
 test: migrations-check
-	@poetry run python manage.py test $(APP_NAME).tests -v 2 2>&1 | tee test_output.txt
+	@poetry run python manage.py test $(APP_NAME).tests --parallel -v 2 2>&1 | tee test_output.txt
+
+test-module: migrations-check
+	@poetry run python manage.py test $(APP_NAME).tests.$(MODULE) -v 2
 
 oncommit: reformat test
 

@@ -18,8 +18,8 @@ from .fakeinternet import FakeInternetTestCase, DjangoRequestObject
 
 class EntryPageCrawlerTest(FakeInternetTestCase):
     def setUp(self):
+        super().setUp()
         self.disable_web_pages()
-        self.setup_configuration()
 
         c = Configuration.get_object()
         c.config_entry.track_user_actions = True

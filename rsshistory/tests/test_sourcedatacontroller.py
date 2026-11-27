@@ -19,8 +19,8 @@ from .fakeinternet import FakeInternetTestCase
 
 class SourceDataControllerTest(FakeInternetTestCase):
     def setUp(self):
+        super().setUp()
         self.disable_web_pages()
-        self.setup_configuration()
 
         SourceDataController.objects.all().delete()
 

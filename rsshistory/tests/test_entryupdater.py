@@ -18,8 +18,8 @@ from .fakeinternet import FakeInternetTestCase, MockRequestCounter
 
 class EntryUpdaterTest(FakeInternetTestCase):
     def setUp(self):
+        super().setUp()
         self.disable_web_pages()
-        self.setup_configuration()
 
         conf = Configuration.get_object().config_entry
         conf.prefer_non_www_links = True

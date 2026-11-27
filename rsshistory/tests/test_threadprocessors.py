@@ -264,8 +264,8 @@ class GenericJobsProcessorError(GenericJobsProcessor):
 
 class GenericJobsProcessorTest(FakeInternetTestCase):
     def setUp(self):
+        super().setUp()
         self.disable_web_pages()
-        self.setup_configuration()
 
         ob = SourceDataController.objects.create(
             url="https://youtube.com",
@@ -635,8 +635,8 @@ class GenericJobsProcessorTest(FakeInternetTestCase):
 
 class SourceJobsProcessorTest(FakeInternetTestCase):
     def setUp(self):
+        super().setUp()
         self.disable_web_pages()
-        self.setup_configuration()
 
         self.source = SourceDataController.objects.create(
             url="https://youtube.com",
@@ -783,8 +783,8 @@ class SourceJobsProcessorTest(FakeInternetTestCase):
 
 class SystenJobProcessorTest(FakeInternetTestCase):
     def setUp(self):
+        super().setUp()
         self.disable_web_pages()
-        self.setup_configuration()
 
     def test_get_handler_and_object__cleanup_default(self):
         BackgroundJobController.objects.all().delete()
@@ -859,8 +859,8 @@ class SystenJobProcessorTest(FakeInternetTestCase):
 
 class LeftOverJobsProcessorTest(FakeInternetTestCase):
     def setUp(self):
+        super().setUp()
         self.disable_web_pages()
-        self.setup_configuration()
 
         ob = SourceDataController.objects.create(
             url="https://youtube.com",

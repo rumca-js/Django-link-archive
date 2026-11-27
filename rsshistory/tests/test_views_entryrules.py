@@ -17,7 +17,9 @@ from .fakeinternet import FakeInternetTestCase
 
 class EntryRulesTests(FakeInternetTestCase):
     def setUp(self):
+        super().setUp()
         self.disable_web_pages()
+        EntryRules.objects.all().delete()
 
         self.user = User.objects.create_user(
             username="testuser", password="testpassword", is_staff=True

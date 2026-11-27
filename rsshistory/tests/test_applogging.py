@@ -9,7 +9,15 @@ from .fakeinternet import FakeInternetTestCase
 
 
 class AppLoggingTest(FakeInternetTestCase):
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        # Restore real cleanup_overflow for AppLogging unit tests
+        if hasattr(cls, "_orig_cleanup_overflow"):
+            AppLogging.cleanup_overflow = cls._orig_cleanup_overflow
+
     def setUp(self):
+        super().setUp()
         self.disable_web_pages()
 
         c = Configuration.get_object()

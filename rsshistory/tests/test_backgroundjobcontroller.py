@@ -9,8 +9,8 @@ from .fakeinternet import FakeInternetTestCase
 
 class BackgroundJobControllerTest(FakeInternetTestCase):
     def setUp(self):
+        super().setUp()
         self.disable_web_pages()
-        self.setup_configuration()
 
         BackgroundJobController.objects.all().delete()
 
@@ -431,8 +431,8 @@ class BackgroundJobControllerTest(FakeInternetTestCase):
 
 class BackgroundJobHistoryTest(FakeInternetTestCase):
     def setUp(self):
+        super().setUp()
         self.disable_web_pages()
-        self.setup_configuration()
 
     def test_mark_done(self):
         BackgroundJobHistory.objects.all().delete()

@@ -30,8 +30,8 @@ from .fakeinternet import FakeInternetTestCase, MockRequestCounter
 
 class EntriesGenericViewsTest(FakeInternetTestCase):
     def setUp(self):
+        super().setUp()
         self.disable_web_pages()
-        self.setup_configuration()
 
         self.user = User.objects.create_user(
             username="testuser",
@@ -122,8 +122,8 @@ class EntriesGenericViewsTest(FakeInternetTestCase):
 
 class EntriesViewsTests(FakeInternetTestCase):
     def setUp(self):
+        super().setUp()
         self.disable_web_pages()
-        self.setup_configuration()
 
         self.user = User.objects.create_user(
             username="testuser",
@@ -691,8 +691,8 @@ class EntriesViewsTests(FakeInternetTestCase):
 
 class EntriesDetailViews(FakeInternetTestCase):
     def setUp(self):
+        super().setUp()
         self.disable_web_pages()
-        self.setup_configuration()
 
         source_youtube = SourceDataController.objects.create(
             url="https://youtube.com",

@@ -17,13 +17,13 @@ from .fakeinternet import FakeInternetTestCase
 
 class BaseParsePluginTest(FakeInternetTestCase):
     def setUp(self):
+        super().setUp()
         self.source_youtube = SourceDataController.objects.create(
             url="https://youtube.com",
             title="YouTube",
             export_to_cms=True,
         )
         self.disable_web_pages()
-        self.setup_configuration()
 
         self.user = User.objects.create_user(
             username="test_username", password="testpassword", is_superuser=True

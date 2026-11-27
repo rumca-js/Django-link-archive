@@ -26,7 +26,6 @@ from webtoolkit import (
     HTTP_STATUS_CODE_SERVER_TOO_MANY_REQUESTS,
     json_encode_field,
     json_decode_field,
-
     WebLogger,
 )
 from webtoolkit.tests.fake.geekwirecom import (
@@ -69,6 +68,8 @@ from ..controllers import SystemOperationController
 from ..configuration import Configuration
 from ..pluginurl import UrlHandler
 
+DEBUG_FAKE = os.environ.get("FAKE_INTERNET_DEBUG", "").lower() in ("1", "true", "yes")
+
 
 class DjangoRequestObject(object):
     """
@@ -80,17 +81,79 @@ class DjangoRequestObject(object):
 
 
 class FakeInternetTestCase(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        # Suppress the per-entry overflow scan; test DBs never overflow.
+        cls._orig_cleanup_overflow = AppLogging.cleanup_overflow
+        AppLogging.cleanup_overflow = staticmethod(lambda: None)
+
+        cls._config_entry = ConfigurationEntry.objects.create(
+            enable_keyword_support=True,
+            enable_domain_support=True,
+            accept_domain_links=True,
+            accept_non_domain_links=True,
+            new_entries_merge_data=False,
+            new_entries_use_clean_data=False,
+            default_source_state=False,
+            auto_create_sources=False,
+            auto_scan_new_entries=False,
+            enable_link_archiving=False,
+            enable_source_archiving=False,
+            track_user_actions=False,
+            track_user_searches=False,
+            track_user_navigation=False,
+            days_to_move_to_archive=100,
+            days_to_remove_links=0,
+            entry_update_via_internet=True,
+            remote_webtools_server_location="https://127.0.0.1:3000",
+        )
+        SearchView.objects.create(
+            name="Default", order_by="-date_created, link", default=True
+        )
+        EntryRules.objects.bulk_create(
+            [
+                EntryRules(
+                    rule_name="casinos-block",
+                    trigger_text="casino, lotter, jackpot, bingo, poker, slot, betting, togel, gacor, bandar judi, pagcor, slotlara kadar, canli bahis, terpopuler, deposit, g2gbet, terpercaya, maxtoto, Gampang, bonus giveaway, pg slot, cashback rewards, situs slot, slot situs",
+                    block=True,
+                ),
+                EntryRules(
+                    rule_name="sexual-block",
+                    trigger_text="mastubat, porn, sexseite, zoophilia, chaturbat",
+                    block=True,
+                ),
+                EntryRules(
+                    rule_name="inactive-links",
+                    trigger_text="forbidden, access denied, page not found, site not found, 404 not found, 404: not found, error 404, 404 error, 404 page, 404 file not found, squarespace - website expired, domain name for sale, account suspended, the request could not be satisfied",
+                    trigger_text_fields="title",
+                    block=True,
+                ),
+            ]
+        )
+
+    @classmethod
+    def tearDownClass(cls):
+        if hasattr(cls, "_orig_cleanup_overflow"):
+            AppLogging.cleanup_overflow = cls._orig_cleanup_overflow
+        super().tearDownClass()
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self._process = psutil.Process(os.getpid())
         self._mem_before = self._get_memory_mb()
 
     def setUp(self):
         super().setUp()
         MockRequestCounter.reset()
+        if hasattr(self, "_config_entry") and self._config_entry:
+            self.config_entry = ConfigurationEntry.objects.get(pk=self._config_entry.pk)
+        else:
+            self.config_entry = ConfigurationEntry.get()
+        c = Configuration.get_object()
+        c.config_entry = self.config_entry
 
     def _get_memory_mb(self):
-        return self._process.memory_info().rss / 1024 / 1024
+        return psutil.Process(os.getpid()).memory_info().rss / 1024 / 1024
 
     def check_memory(self):
         mem_after = self._get_memory_mb()
@@ -130,7 +193,10 @@ class FakeInternetTestCase(TestCase):
         SystemOperationController.is_crawling_response_ok = self.is_crawling_response_ok
 
         c = Configuration.get_object()
-        c.config_entry = ConfigurationEntry.get()
+        if hasattr(self, "config_entry") and self.config_entry:
+            c.config_entry = self.config_entry
+        else:
+            c.config_entry = ConfigurationEntry.get()
 
         if c.config_entry.remote_webtools_server_location == "":
             c.config_entry.remote_webtools_server_location = "https://127.0.0.1:3000"
@@ -153,11 +219,12 @@ class FakeInternetTestCase(TestCase):
         return True
 
     def get_getj(self, request=None, url=None):
-        #AppLogging.error("stack", stack=True)
-        if url:
-            print("FakeInternet:get_getj: Url:{}".format(url))
-        elif request and request.url:
-            print("FakeInternet:get_getj: Url:{}".format(request.url))
+        # AppLogging.error("stack", stack=True)
+        if DEBUG_FAKE:
+            if url:
+                print("FakeInternet:get_getj: Url:{}".format(url))
+            elif request and request.url:
+                print("FakeInternet:get_getj: Url:{}".format(request.url))
 
         if url and not request:
             request = PageRequestObject(url)
@@ -170,10 +237,11 @@ class FakeInternetTestCase(TestCase):
         return data.get_getj(request=request, url=url)
 
     def get_socialj(self, request=None, url=None):
-        if url:
-            print("FakeInternet:get_socialj: Url:{}".format(url))
-        elif request and request.url:
-            print("FakeInternet:get_socialj: Url:{}".format(request.url))
+        if DEBUG_FAKE:
+            if url:
+                print("FakeInternet:get_socialj: Url:{}".format(url))
+            elif request and request.url:
+                print("FakeInternet:get_socialj: Url:{}".format(request.url))
             url = request.url
         MockRequestCounter.requested(url=url)
 
@@ -193,91 +261,42 @@ class FakeInternetTestCase(TestCase):
         return data.get_linkj(url)
 
     def get_feedsj(self, request=None, url=None):
-        if url:
-            print("FakeInternet:get_feedsj: Url:{}".format(url))
-        elif request.url:
-            print("FakeInternet:get_feedsj: Url:{}".format(request.url))
+        if DEBUG_FAKE:
+            if url:
+                print("FakeInternet:get_feedsj: Url:{}".format(url))
+            elif request.url:
+                print("FakeInternet:get_feedsj: Url:{}".format(request.url))
         data = FakeInternetData(url)
         return data.get_feedsj(url, settings=settings)
 
     def get_pingj(self, request=None, url=None):
-        if url:
-            print("FakeInternet:get_pingj: Url:{}".format(url))
-        elif request.url:
-            print("FakeInternet:get_pingj: Url:{}".format(request.url))
+        if DEBUG_FAKE:
+            if url:
+                print("FakeInternet:get_pingj: Url:{}".format(url))
+            elif request.url:
+                print("FakeInternet:get_pingj: Url:{}".format(request.url))
         data = FakeInternetData(url)
         return data.ping(url, settings=settings)
 
     def get_infoj(self):
-        data = {"crawlers": [
-                {
-                   "crawler_name": "MockCrawler",
-                   "settings": {
-                       "timeout_s": 20
-                   }
-                },
-                {
-                   "crawler_name": "MockCrawler2",
-                   "settings": {
-                       "timeout_s": 27
-                   }
-                }
-                ]
-               }
+        data = {
+            "crawlers": [
+                {"crawler_name": "MockCrawler", "settings": {"timeout_s": 20}},
+                {"crawler_name": "MockCrawler2", "settings": {"timeout_s": 27}},
+            ]
+        }
         return data
 
     def is_crawling_response_ok(self, crawling_server):
         return True
 
     def setup_configuration(self):
-        # each suite should start with a default configuration entry
         c = Configuration.get_object()
+        if hasattr(self, "_config_entry") and self._config_entry:
+            self.config_entry = ConfigurationEntry.objects.get(pk=self._config_entry.pk)
+            c.config_entry = self.config_entry
+            return
         c.config_entry = ConfigurationEntry.get()
-
-        c.config_entry.enable_keyword_support = True
-        c.config_entry.enable_domain_support = True
-        c.config_entry.accept_domain_links = True
-        c.config_entry.accept_non_domain_links = True
-        c.config_entry.new_entries_merge_data = False
-        c.config_entry.new_entries_use_clean_data = False
-        c.config_entry.default_source_state = False
-        c.config_entry.auto_create_sources = False
-        c.config_entry.auto_scan_new_entries = False
-        c.config_entry.enable_link_archiving = False
-        c.config_entry.enable_source_archiving = False
-        c.config_entry.track_user_actions = False
-        c.config_entry.track_user_searches = False
-        c.config_entry.track_user_navigation = False
-        c.config_entry.days_to_move_to_archive = 100
-        c.config_entry.days_to_remove_links = 0
-        c.config_entry.whats_new_days = 7
-        c.config_entry.entry_update_via_internet = True
-        c.remote_webtools_server_location = "https://127.0.0.1:3000"
-
-        c.config_entry.save()
-
-        SearchView.objects.create(
-            name="Default", order_by="-date_created, link", default=True
-        )
-
-        EntryRules.objects.create(
-            rule_name="casinos-block",
-            trigger_text="casino, lotter, jackpot, bingo, poker, slot, betting, togel, gacor, bandar judi, pagcor, slotlara kadar, canli bahis, terpopuler, deposit, g2gbet, terpercaya, maxtoto, Gampang, bonus giveaway, pg slot, cashback rewards, situs slot, slot situs",
-            block=True,
-        )
-
-        EntryRules.objects.create(
-            rule_name="sexual-block",
-            trigger_text="mastubat, porn, sexseite, zoophilia, chaturbat",
-            block=True,
-        )
-
-        EntryRules.objects.create(
-            rule_name="inactive-links",
-            trigger_text="forbidden, access denied, page not found, site not found, 404 not found, 404: not found, error 404, 404 error, 404 page, 404 file not found, squarespace - website expired, domain name for sale, account suspended, the request could not be satisfied",
-            trigger_text_fields="title",
-            block=True,
-        )
 
     def get_user(
         self, username="test_username", password="testpassword", is_superuser=False

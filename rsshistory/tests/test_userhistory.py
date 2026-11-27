@@ -23,6 +23,7 @@ class UserSearchHistoryTest(TestCase):
         c.config_entry.track_user_actions = True
         c.config_entry.track_user_searches = True
         c.config_entry.track_user_navigation = True
+        c.config_entry.max_number_of_user_search = 10
         c.config_entry.save()
 
         LinkDataController.objects.create(
@@ -68,6 +69,9 @@ class UserSearchHistoryTest(TestCase):
         self.assertEqual(SearchHistory.objects.all().count(), 1)
 
     def test_more_than_limit(self):
+        c = Configuration.get_object()
+        c.config_entry.max_number_of_user_search = 10
+        c.config_entry.save()
         limit = UserSearchHistory.get_choices_limit_memory()
 
         for index in range(1, limit + 20):

@@ -10,8 +10,8 @@ from .fakeinternet import FakeInternetTestCase, DjangoRequestObject
 
 class BlockListReaderTest(FakeInternetTestCase):
     def setUp(self):
+        super().setUp()
         self.disable_web_pages()
-        self.setup_configuration()
 
     def test_read__domain_list(self):
         contents = """
@@ -84,8 +84,8 @@ class BlockListReaderTest(FakeInternetTestCase):
 
 class BlockEntryListTest(FakeInternetTestCase):
     def setUp(self):
+        super().setUp()
         self.disable_web_pages()
-        self.setup_configuration()
 
     def test_initialize(self):
         # call tested function

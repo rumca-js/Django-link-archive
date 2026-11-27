@@ -18,6 +18,7 @@ from .fakeinternet import FakeInternetTestCase
 
 class MainExporterTest(FakeInternetTestCase):
     def setUp(self):
+        super().setUp()
         self.disable_web_pages()
 
         self.user = User.objects.create_user(
@@ -25,7 +26,6 @@ class MainExporterTest(FakeInternetTestCase):
         )
         self.create_exports()
         self.create_entries()
-        self.setup_configuration()
 
     def create_exports(self):
         self.export_bookmarks = DataExport.objects.create(
