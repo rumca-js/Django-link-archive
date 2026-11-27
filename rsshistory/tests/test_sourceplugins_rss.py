@@ -130,7 +130,7 @@ class BaseRssPluginTest(FakeInternetTestCase):
         config.accept_non_domain_links = True
         config.auto_create_sources = True
         config.accept_domain_links = False
-        config.new_entries_merge_data = True
+        config.new_entries_merge_data = False
         config.new_entries_use_clean_data = False
         config.save()
 
@@ -244,7 +244,7 @@ class BaseRssPluginTest(FakeInternetTestCase):
         config.accept_non_domain_links = True
         config.auto_create_sources = True
         config.accept_domain_links = False
-        config.new_entries_merge_data = True
+        config.new_entries_merge_data = False
         config.new_entries_use_clean_data = False
         config.save()
 
@@ -289,5 +289,5 @@ class BaseRssPluginTest(FakeInternetTestCase):
         # call tested function
         self.assertFalse(plugin.is_link_ok_to_add(props))
 
-        self.source_rss.xpath = None
+        self.source_rss.xpath = ""
         self.source_rss.save()

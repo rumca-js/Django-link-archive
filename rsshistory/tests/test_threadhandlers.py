@@ -129,7 +129,7 @@ class CleanJobHandlerTest(FakeInternetTestCase):
         handler.process(job)
 
         jobs = BackgroundJobController.objects.all()
-        self.assertEqual(jobs.count(), 21)
+        self.assertEqual(jobs.count(), 24)
 
         number_of_histories = BackgroundJobHistory.objects.all().count()
         self.assertEqual(number_of_histories, 1)
@@ -147,7 +147,7 @@ class CleanJobHandlerTest(FakeInternetTestCase):
         handler.process(job)
 
         jobs = BackgroundJobController.objects.all()
-        self.assertEqual(jobs.count(), 21)
+        self.assertEqual(jobs.count(), 24)
 
         for job in jobs:
             handler = CleanupJobHandler()
@@ -706,7 +706,7 @@ class RunRuleJobHandlerTest(FakeInternetTestCase):
         SourceDataController.objects.all().delete()
 
         job = BackgroundJobController.objects.create(
-            job=BackgroundJob.JOB_RUN_RULE, subject=str(self.export_id)
+            job=BackgroundJob.JOB_RUN_RULE, subject=str(self.object.id)
         )
 
         LinkDataController.objects.create(

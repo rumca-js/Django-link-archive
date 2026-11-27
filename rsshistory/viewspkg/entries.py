@@ -8,13 +8,10 @@ from django.shortcuts import render, redirect
 from django.db.models import Q
 from django.http import JsonResponse
 from django.http import HttpResponseForbidden, HttpResponseRedirect
-from django.utils.http import urlencode
 from django.core.paginator import Paginator
 from django.views.decorators.csrf import csrf_exempt
 
-from utils.dateutils import DateUtils
 from utils.omnisearch import SingleSymbolEvaluator
-from utils.services import WaybackMachine
 from webtoolkit import UrlLocation
 
 from ..apps import LinkDatabase
@@ -23,7 +20,6 @@ from ..serializers import entry_to_json, entry_parameters_json
 
 from ..models import (
     BaseLinkDataController,
-    BackgroundJob,
     ConfigurationEntry,
     UserConfig,
     UserEntryVisitHistory,
@@ -31,39 +27,29 @@ from ..models import (
     UserSearchHistory,
     EntryRules,
     UserBookmarks,
-    AppLogging,
-    SearchView,
     ReadLater,
     SocialData,
 )
 from ..controllers import (
-    DomainsController,
     LinkDataController,
     EntryWrapper,
     EntryDataBuilder,
     ArchiveLinkDataController,
-    SourceDataController,
     BackgroundJobController,
     SearchEngines,
-    SystemOperationController,
 )
 from ..forms import (
     EntryForm,
-    ConfigForm,
     EntryArchiveForm,
     EntryLanguageForm,
-    OmniSearchForm,
     InitSearchForm,
-    OmniSearchWithArchiveForm,
     LinkInputForm,
-    LinkPropertiesForm,
     AddEntryForm,
 )
 from ..views import (
     SimpleViewPage,
     ViewPage,
     get_search_term,
-    get_order_by,
     get_page_num,
     get_request_browser,
     get_search_view,
@@ -729,12 +715,15 @@ def entry_add_ext(request):
         return p.render("summary_present.html")
 
 
-
 def try_finding_entry(link_url):
     objects = LinkDataController.objects
     entries = objects.filter(link=link_url)
     if entries.exists():
         return entries[0]
+    archive_objects = ArchiveLinkDataController.objects
+    archive_entries = archive_objects.filter(link=link_url)
+    if archive_entries.exists():
+        return archive_entries[0]
 
 
 def find_entry(link_url):

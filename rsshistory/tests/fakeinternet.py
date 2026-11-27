@@ -82,10 +82,12 @@ class DjangoRequestObject(object):
 class FakeInternetTestCase(TestCase):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        MockRequestCounter.reset()
-
         self._process = psutil.Process(os.getpid())
         self._mem_before = self._get_memory_mb()
+
+    def setUp(self):
+        super().setUp()
+        MockRequestCounter.reset()
 
     def _get_memory_mb(self):
         return self._process.memory_info().rss / 1024 / 1024

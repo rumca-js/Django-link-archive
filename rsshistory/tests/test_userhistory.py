@@ -65,7 +65,7 @@ class UserSearchHistoryTest(TestCase):
         self.assertEqual(objects.count(), 1)
         self.assertEqual(objects[0], theobject)
 
-        self.assertEqual(SearchHistory.objects.all(), 1)
+        self.assertEqual(SearchHistory.objects.all().count(), 1)
 
     def test_more_than_limit(self):
         limit = UserSearchHistory.get_choices_limit_memory()

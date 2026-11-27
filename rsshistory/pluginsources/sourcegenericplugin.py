@@ -1,7 +1,7 @@
 import traceback
 
 from utils.dateutils import DateUtils
-from webtoolkit import RemoteServer, ContentLinkParser, calculate_hash
+from webtoolkit import RemoteServer, ContentLinkParser, calculate_hash, UrlLocation
 
 from ..apps import LinkDatabase
 from ..configuration import Configuration
@@ -241,6 +241,9 @@ class SourceGenericPlugin(SourcePluginInterface):
         if link is None:
             return False
         if link == "":
+            return False
+
+        if not UrlLocation(link).is_webpage_link():
             return False
 
         source = self.get_source()

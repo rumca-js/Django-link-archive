@@ -273,7 +273,13 @@ def page_add_many_links(request):
                 link = link.replace("\r", "")
 
                 if link != "":
-                    BackgroundJobController.link_add(link, tag=tag, user=request.user)
+                    if UrlLocation(link).is_webpage_link():
+                        BackgroundJobController.link_add(link, tag=tag, user=request.user)
+                    else:
+                        for extracted_link in ContentLinkParser(link, link).get_links():
+                            BackgroundJobController.link_add(
+                                extracted_link, tag=tag, user=request.user
+                            )
 
         p.context["summary_text"] = "Added links"
         return p.render("go_back.html")
@@ -296,12 +302,12 @@ def page_scan_contents(request):
         return data
 
     if request.method == "POST":
-        form = ScannerForm(request.POST, request=request)
+        form = ScannerContentsForm(request.POST, request=request)
         if form.is_valid():
             contents = form.cleaned_data["body"]
             link = form.cleaned_data["url"]
 
-            links = get_scan_contents_links(url=link, contents=contents)
+            links = get_scan_contents_links(link, contents)
 
             form = create_scanner_form(request, links)
             p.context["form"] = form
@@ -766,7 +772,12 @@ def get_suggestions(original_link):
     links.add(cleaned_link)
 
     base_url = BaseUrl(url=original_link)
-    links.add(base_url.get_canonical_url())
+    canonical = base_url.get_canonical_url()
+    if canonical:
+        links.add(canonical)
+        canonical_loc = UrlLocation(url=canonical)
+        if canonical_loc.get_no_arg_link() and canonical_loc.get_no_arg_link().url:
+            links.add(canonical_loc.get_no_arg_link().url)
     links.add(base_url.get_url())
 
     """

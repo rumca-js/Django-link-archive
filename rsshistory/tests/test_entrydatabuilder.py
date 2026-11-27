@@ -41,7 +41,6 @@ class EntryDataBuilderTest(FakeInternetTestCase):
 
         EntryRules.objects.all().delete()
 
-        MockRequestCounter.mock_page_requests = 0
 
         link_name = "https://youtube.com/v=1234"
 
@@ -205,8 +204,6 @@ class EntryDataBuilderTest(FakeInternetTestCase):
 
         EntryRules.objects.all().delete()
 
-        MockRequestCounter.mock_page_requests = 0
-
         link_name_0 = "https://youtube.com"
 
         link_data = {
@@ -242,9 +239,9 @@ class EntryDataBuilderTest(FakeInternetTestCase):
         config.save()
 
         EntryRules.objects.all().delete()
+
         common_initialize_entry_rules()
 
-        MockRequestCounter.mock_page_requests = 0
 
         link_name = "https://youtube.com/v=1234"
 
@@ -282,8 +279,6 @@ class EntryDataBuilderTest(FakeInternetTestCase):
         config.save()
 
         EntryRules.objects.all().delete()
-
-        MockRequestCounter.mock_page_requests = 0
 
         link_name = "https://127.0.0.1/v=1234"
 
@@ -323,8 +318,6 @@ class EntryDataBuilderTest(FakeInternetTestCase):
 
         EntryRules.objects.all().delete()
 
-        MockRequestCounter.mock_page_requests = 0
-
         link_name = "https://127.0.0.1/v=1234"
 
         current_time = DateUtils.get_datetime_now_utc()
@@ -363,8 +356,6 @@ class EntryDataBuilderTest(FakeInternetTestCase):
 
         EntryRules.objects.all().delete()
 
-        MockRequestCounter.mock_page_requests = 0
-
         link_name = "https://127.0.0.1/v=1234"
 
         link_data = {
@@ -397,8 +388,6 @@ class EntryDataBuilderTest(FakeInternetTestCase):
         config.save()
 
         EntryRules.objects.all().delete()
-
-        MockRequestCounter.mock_page_requests = 0
 
         link_name = "https://youtube.com/v=1234"
 
@@ -439,8 +428,6 @@ class EntryDataBuilderTest(FakeInternetTestCase):
         config.save()
 
         EntryRules.objects.all().delete()
-
-        MockRequestCounter.mock_page_requests = 0
 
         link_name = "https://youtube.com/v=1234"
 
@@ -487,8 +474,6 @@ class EntryDataBuilderTest(FakeInternetTestCase):
         config.save()
 
         EntryRules.objects.all().delete()
-
-        MockRequestCounter.mock_page_requests = 0
 
         link_name = "https://youtube.com/v=1234"
 
@@ -553,7 +538,6 @@ class EntryDataBuilderTest(FakeInternetTestCase):
         self.assertFalse(entry)
 
     def test_build_from_props__entry_rule__url_rejects(self):
-        MockRequestCounter.mock_page_requests = 0
 
         config = Configuration.get_object().config_entry
         config.accept_non_domain_links = True
@@ -586,7 +570,6 @@ class EntryDataBuilderTest(FakeInternetTestCase):
         self.assertEqual(MockRequestCounter.mock_page_requests, 0)
 
     def test_build_from_props__entry_rule__contents_rejects(self):
-        MockRequestCounter.mock_page_requests = 0
 
         config = Configuration.get_object().config_entry
         config.accept_non_domain_links = True
@@ -628,8 +611,6 @@ class EntryDataBuilderTest(FakeInternetTestCase):
 
         EntryRules.objects.all().delete()
 
-        MockRequestCounter.mock_page_requests = 0
-
         link_name = "https://youtube.com/v=1234"
 
         current_time = DateUtils.get_datetime_now_utc()
@@ -658,7 +639,6 @@ class EntryDataBuilderTest(FakeInternetTestCase):
         self.assertFalse(entry)
 
     def test_build_from_link__valid(self):
-        MockRequestCounter.mock_page_requests = 0
 
         config = Configuration.get_object().config_entry
         config.accept_non_domain_links = True
@@ -681,7 +661,6 @@ class EntryDataBuilderTest(FakeInternetTestCase):
         self.assertEqual(MockRequestCounter.mock_page_requests, 1)
 
     def test_build_from_link__entry_rule__url_rejects(self):
-        MockRequestCounter.mock_page_requests = 0
 
         config = Configuration.get_object().config_entry
         config.accept_non_domain_links = True
@@ -712,8 +691,6 @@ class EntryDataBuilderTest(FakeInternetTestCase):
         config.save()
 
         EntryRules.objects.all().delete()
-
-        MockRequestCounter.mock_page_requests = 0
 
         link_name = "https://youtube.com/v=1234"
 
@@ -747,8 +724,6 @@ class EntryDataBuilderTest(FakeInternetTestCase):
         config.save()
 
         EntryRules.objects.all().delete()
-
-        MockRequestCounter.mock_page_requests = 0
 
         link_name = "https://youtube.com/v=1234"
 

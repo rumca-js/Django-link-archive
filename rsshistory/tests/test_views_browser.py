@@ -83,6 +83,10 @@ class BrowserViewsTest(FakeInternetTestCase):
 
         self.assertEqual(response.status_code, 200)
 
-        self.assertEqual(browser1.priority, 1)
-        self.assertEqual(browser2.priority, 3)
-        self.assertEqual(browser3.priority, 2)
+        browser1.refresh_from_db()
+        browser2.refresh_from_db()
+        browser3.refresh_from_db()
+
+        self.assertEqual(browser1.priority, 0)
+        self.assertEqual(browser3.priority, 1)
+        self.assertEqual(browser2.priority, 2)

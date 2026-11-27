@@ -61,6 +61,8 @@ class UserSearchHistory(models.Model):
             )
             UserSearchHistory.delete_old_entries(user)
 
+            SearchHistory.compact_all()
+
             return theobject
 
     def cleanup(cfg=None):

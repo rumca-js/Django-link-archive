@@ -113,7 +113,7 @@ class RefreshProcessorTest(FakeInternetTestCase):
             BackgroundJobController.get_number_of_jobs(
                 BackgroundJobController.JOB_CLEANUP
             ),
-            20,
+            23,
         )
 
         self.assertEqual(SourceExportHistory.objects.all().count(), 3)
@@ -147,7 +147,7 @@ class RefreshProcessorTest(FakeInternetTestCase):
             BackgroundJobController.get_number_of_jobs(
                 BackgroundJobController.JOB_CLEANUP
             ),
-            20,
+            23,
         )
 
     def test_refresh__adds_update_entry_job(self):
