@@ -1,13 +1,11 @@
 from django.db import models
-from django.conf import settings
-from django.db import DataError 
+from django.db import DataError
 
 from datetime import timedelta
 from utils.dateutils import DateUtils
 from webtoolkit import RemoteServer, RemoteUrl, UrlLocation
 import webtoolkit
 
-from ..apps import LinkDatabase
 from .entries import LinkDataModel
 from .system import AppLogging
 
