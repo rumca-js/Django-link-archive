@@ -190,7 +190,6 @@ Grouped under useractions and comments viewspkg modules. Standard CRUD per resou
     GET  api/page-properties              page metadata JSON
     GET  gateways                         gateway list
     GET  gateways-initialize              seed default gateways
-    GET  gmail-auth / oauth2callback      Gmail OAuth flow
 
 
 ## Auth

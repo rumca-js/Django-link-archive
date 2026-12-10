@@ -330,8 +330,6 @@ urlpatterns = [
     path("history-remove-all/", userhistory.history_remove_all, name="history-remove-all"),
     path("get-read-later-queue/", readlater.get_read_later_queue, name="get-read-later-queue"),
     path("api/page-properties", tools.json_page_properties, name="json-page-properties",),
-    path("gmail-auth", tools.gmail_auth, name="gmail-auth",),
-    path("oauth2callback", tools.oauth2callback, name="oauth2callback",),
     # login
     path("accounts/", include("django.contrib.auth.urls")),
     path("rsshistory/accounts/logout/", RedirectView.as_view(url="rsshistory/")),

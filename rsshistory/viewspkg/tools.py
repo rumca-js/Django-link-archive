@@ -6,7 +6,6 @@ In that case it looks as if one was totally drunk.
 from django.urls import reverse
 from django.http import JsonResponse
 from django.shortcuts import redirect
-from django.db.models import Q
 
 from collections import OrderedDict
 
@@ -22,16 +21,11 @@ from ..apps import LinkDatabase
 from ..models import (
     ConfigurationEntry,
     UserConfig,
-    Browser,
     Gateway,
-    EntryRules,
-    AppLogging,
 )
 from ..controllers import (
     LinkDataController,
-    EntryDataBuilder,
     BackgroundJobController,
-    SearchEngines,
     SystemOperationController,
 )
 from ..configuration import Configuration
@@ -39,13 +33,11 @@ from ..forms import (
     LinkInputForm,
     ScannerForm,
     ScannerContentsForm,
-    UrlContentsForm,
     LinkPropertiesForm,
 )
 from ..views import (
     ViewPage,
     SimpleViewPage,
-    get_request_browser,
     get_request_url_with_browser,
 )
 from ..pluginurl.urlhandler import UrlHandler
@@ -155,7 +147,6 @@ def json_page_properties(request):
     data["properties"] = all_properties
     data["status"] = True
 
-    page_link = request.GET["link"]
     things = get_errors(url_ex)
     if things:
         data["errors"] = things["errors"]
@@ -209,7 +200,7 @@ def get_scan_contents_links(link, contents):
 
 
 def page_scan_link(request):
-    def render_page_scan_input(url, link, template="form_basic.html"):
+    def render_page_scan_input(link):
         h = UrlHandler(link)
         contents = h.get_text()
 
@@ -231,9 +222,7 @@ def page_scan_link(request):
             return p.render("form_basic.html")
 
         link = form.cleaned_data["link"]
-        url = get_request_url_with_browser(form.cleaned_data)
-
-        return render_page_scan_input(url, link)
+        return render_page_scan_input(link)
 
     if request.method == "GET":
         if "link" not in request.GET:
@@ -246,8 +235,7 @@ def page_scan_link(request):
             return p.render("form_basic.html")
         else:
             link = request.GET["link"]
-            url = get_request_url_with_browser(request.GET)
-            return render_page_scan_input(url, link, "form_oneliner.html")
+            return render_page_scan_input(link)
 
 
 def page_add_many_links(request):
@@ -328,15 +316,14 @@ def page_scan_contents(request):
         return p.render("form_basic.html")
 
 
-def download_url(request):
-    def download_url_internal(p, url):
-        BackgroundJobController.download_file(url, user=request.user)
-
+def _handle_download_url(request, title, action_name, download_fn):
+    def queue_download(p, url):
+        download_fn(url, user=request.user)
         p.context["summary_text"] = "Added to download queue"
         return p.render("go_back.html")
 
     p = ViewPage(request)
-    p.set_title("Download url")
+    p.set_title(title)
 
     uc = UserConfig.get(request.user)
     if not uc.can_download():
@@ -348,151 +335,83 @@ def download_url(request):
         if "page" not in request.GET:
             form = LinkInputForm(request=request)
             form.method = "POST"
-            form.action_url = reverse("{}:download-video-url".format(LinkDatabase.name))
+            form.action_url = reverse("{}:{}".format(LinkDatabase.name, action_name))
             p.context["form"] = form
-
             return p.render("form_oneliner.html")
 
-        else:
-            url = request.GET["page"]
+        return queue_download(p, request.GET["page"])
 
-            return download_url_internal(p, url)
+    form = LinkInputForm(request.POST, request=request)
+    if not form.is_valid():
+        p.context["summary_text"] = "Form is invalid"
+        return p.render("summary_present.html")
 
+    return queue_download(p, form.cleaned_data["link"])
+
+
+def _handle_download_pk(request, pk, title, download_fn):
+    p = ViewPage(request)
+    p.set_title(title)
+
+    uc = UserConfig.get(request.user)
+    if not uc.can_download():
+        return redirect("{}:missing-rights".format(LinkDatabase.name))
+
+    p.context["form_submit_button_name"] = "Download"
+
+    entry = LinkDataController.objects.filter(id=pk).first()
+    if entry is not None:
+        download_fn(entry, user=request.user)
+        p.context["summary_text"] = "Added to download queue"
     else:
-        form = LinkInputForm(request.POST, request=request)
-        if not form.is_valid():
-            p.context["summary_text"] = "Form is invalid"
+        p.context["summary_text"] = "Failed to add to download queue"
 
-            return p.render("summary_present.html")
+    return p.render("go_back.html")
 
-        url = form.cleaned_data["link"]
 
-        return download_url_internal(p, url)
+def download_url(request):
+    return _handle_download_url(
+        request,
+        "Download url",
+        "download-url",
+        BackgroundJobController.download_file,
+    )
 
 
 def download_music(request):
-    def download_music_internal(p, url):
-        BackgroundJobController.download_music_url(url, user=request.user)
-
-        p.context["summary_text"] = "Added to download queue"
-        return p.render("go_back.html")
-
-    p = ViewPage(request)
-    p.set_title("Download music")
-
-    uc = UserConfig.get(request.user)
-    if not uc.can_download():
-        return redirect("{}:missing-rights".format(LinkDatabase.name))
-
-    p.context["form_submit_button_name"] = "Download"
-
-    if request.method == "GET":
-        if "page" not in request.GET:
-            form = LinkInputForm(request=request)
-            form.method = "POST"
-            form.action_url = reverse("{}:download-music-url".format(LinkDatabase.name))
-            p.context["form"] = form
-
-            return p.render("form_oneliner.html")
-
-        else:
-            url = request.GET["page"]
-
-            return download_music_internal(p, url)
-
-    else:
-        form = LinkInputForm(request.POST, request=request)
-        if not form.is_valid():
-            p.context["summary_text"] = "Form is invalid"
-
-            return p.render("summary_present.html")
-
-        url = form.cleaned_data["link"]
-
-        return download_music_internal(p, url)
+    return _handle_download_url(
+        request,
+        "Download music",
+        "download-music-url",
+        BackgroundJobController.download_music_url,
+    )
 
 
 def download_video(request):
-    def download_video_internal(p, url):
-        BackgroundJobController.download_video_url(url, user=request.user)
-
-        p.context["summary_text"] = "Added to download queue"
-        return p.render("go_back.html")
-
-    p = ViewPage(request)
-    p.set_title("Download video")
-
-    uc = UserConfig.get(request.user)
-    if not uc.can_download():
-        return redirect("{}:missing-rights".format(LinkDatabase.name))
-
-    p.context["form_submit_button_name"] = "Download"
-
-    if request.method == "GET":
-        if "page" not in request.GET:
-            form = LinkInputForm(request=request)
-            form.method = "POST"
-            form.action_url = reverse("{}:download-video-url".format(LinkDatabase.name))
-            p.context["form"] = form
-
-            return p.render("form_oneliner.html")
-
-        else:
-            url = request.GET["page"]
-
-            return download_video_internal(p, url)
-
-    else:
-        form = LinkInputForm(request.POST, request=request)
-        if not form.is_valid():
-            p.context["summary_text"] = "Form is invalid"
-
-            return p.render("summary_present.html")
-
-        url = form.cleaned_data["link"]
-        return download_video_internal(p, url)
+    return _handle_download_url(
+        request,
+        "Download video",
+        "download-video-url",
+        BackgroundJobController.download_video_url,
+    )
 
 
 def download_music_pk(request, pk):
-    p = ViewPage(request)
-    p.set_title("Download music")
-
-    uc = UserConfig.get(request.user)
-    if not uc.can_download():
-        return redirect("{}:missing-rights".format(LinkDatabase.name))
-
-    p.context["form_submit_button_name"] = "Download"
-
-    ft = LinkDataController.objects.filter(id=pk)
-    if ft.exists():
-        p.context["summary_text"] = "Added to download queue"
-    else:
-        p.context["summary_text"] = "Failed to add to download queue"
-
-    BackgroundJobController.download_music(ft[0], user=request.user)
-
-    return p.render("go_back.html")
+    return _handle_download_pk(
+        request,
+        pk,
+        "Download music",
+        BackgroundJobController.download_music,
+    )
 
 
 def download_video_pk(request, pk):
-    p = ViewPage(request)
-    p.set_title("Download video")
-
-    uc = UserConfig.get(request.user)
-    if not uc.can_download():
-        return redirect("{}:missing-rights".format(LinkDatabase.name))
-
-    p.context["form_submit_button_name"] = "Download"
-
-    ft = LinkDataController.objects.filter(id=pk)
-    if ft.exists():
-        p.context["summary_text"] = "Added to download queue"
-    else:
-        p.context["summary_text"] = "Failed to add to download queue"
-
-    BackgroundJobController.download_video(ft[0], user=request.user)
-
-    return p.render("go_back.html")
+    return _handle_download_pk(
+        request,
+        pk,
+        "Download video",
+        BackgroundJobController.download_video,
+    )
 
 
 def is_url_allowed(request):
@@ -671,33 +590,6 @@ def gateways_initialize(request):
     return p.render("go_back.html")
 
 
-def searchviews_initialize(request):
-    p = ViewPage(request)
-    p.set_title("Searchviews initialization")
-    data = p.set_access(ConfigurationEntry.ACCESS_TYPE_ALL)
-    if data is not None:
-        return data
-
-    views = SearchView.objects.all()
-    views.delete()
-
-    SearchView.objects.create(name="Default", order_by="-page_rating, link")
-    SearchView.objects.create(
-        name="Votes", order_by="-page_rating_votes, -page_rating, link"
-    )
-    SearchView.objects.create(name="What's published", order_by="-date_published")
-    SearchView.objects.create(name="What's created", order_by="-date_created")
-    SearchView.objects.create(
-        name="Bookmarked",
-        filter_statement="bookmarked=True",
-        order_by="-date_created",
-        user=True,
-    )
-
-    p.context["summary_text"] = "Initialized searchviews"
-    return p.render("go_back.html")
-
-
 def cleanup_link(request):
     p = ViewPage(request)
     p.set_title("Cleanup Link")
@@ -780,16 +672,6 @@ def get_suggestions(original_link):
             links.add(canonical_loc.get_no_arg_link().url)
     links.add(base_url.get_url())
 
-    """
-    loc = config.remote_webtools_server_location
-    remote_url = RemoteUrl(original_link, remote_server_location=loc)
-    remote_response = remote_url.get_response()
-    if remote_response.is_valid():
-        links.add(remote_response.url)
-    for feed in remote_url.get_feeds():
-        links.add(feed)
-    """
-
     if config.accept_domain_links:
         links.add(location.get_domain().url)
 
@@ -834,6 +716,7 @@ def link_input_suggestions_json(request):
     if not p.is_allowed():
         return redirect("{}:missing-rights".format(LinkDatabase.name))
 
+    data = {"links": [], "errors": [], "status": False}
     if "link" in request.GET:
         data = get_suggestions(request.GET["link"])
 
@@ -847,6 +730,7 @@ def source_input_suggestions_json(request):
 
     config = Configuration.get_object().config_entry
 
+    data = {"links": [], "errors": [], "status": False}
     if "link" in request.GET:
         link = request.GET["link"]
         data = get_suggestions(link)
@@ -860,91 +744,3 @@ def source_input_suggestions_json(request):
                 data["links"].append(feed)
 
     return JsonResponse(data, json_dumps_params={"indent": 4})
-
-
-# TODO Gmail things below.
-"""
-Steps to enable:
- - create a project
- - enabled gmail API (API & Services -> library), enable
- - configure OAuth consent screen
-    - choose external
-    - add scope https://www.googleapis.com/auth/gmail.readonly
- - create OAuth 2.0 credentials
-    - APIs & Services -> Credentials
-    - create credentials -> OAuth client ID
-    - choose web application
-    - set authorized redirect URL
- - you will receive YOUR_CLIENT_ID and YOUR_CLIENT_SECRET
-"""
-
-
-def gmail_auth(request):
-    client_id = "YOUR_CLIENT_ID"
-
-    config = Configuration.get_object().config_entry
-    location = config.instance_internet_location
-
-    redirect_uri = f"{location}/oauth2callback/"
-
-    params = {
-        "client_id": client_id,
-        "redirect_uri": redirect_uri,
-        "response_type": "code",
-        "scope": "https://www.googleapis.com/auth/gmail.readonly",
-        "access_type": "offline",
-        "prompt": "consent",
-    }
-    url = "https://accounts.google.com/o/oauth2/v2/auth?" + urlencode(params)
-    return redirect(url)
-
-
-def oauth2callback(request):
-    code = request.GET.get("code")
-
-    client_id = "YOUR_CLIENT_ID"
-    client_secret = "YOUR_CLIENT_SECRET"
-
-    config = Configuration.get_object().config_entry
-    location = config.instance_internet_location
-
-    redirect_uri = f"{location}/oauth2callback/"
-
-    data = {
-        "code": code,
-        "client_id": client_id,
-        "client_secret": client_secret,
-        "redirect_uri": redirect_uri,
-        "grant_type": "authorization_code",
-    }
-
-    response = requests.post("https://oauth2.googleapis.com/token", data=data)
-    token_data = response.json()
-
-    access_token = token_data.get("access_token")
-    refresh_token = token_data.get("refresh_token")
-
-    # Save both tokens (assuming your Credentials model has a field `token_type`)
-    if access_token:
-        Credentials.objects.create(
-            client_id=client_id,
-            client_secret=client_secret,
-            token_type="access_token",
-            token=access_token,
-        )
-
-    if refresh_token:
-        Credentials.objects.create(
-            client_id=client_id,
-            client_secret=client_secret,
-            token_type="refresh_token",
-            token=refresh_token,
-        )
-
-
-def read_gmail(access_token):
-    headers = {"Authorization": f"Bearer {access_token}"}
-    res = requests.get(
-        "https://gmail.googleapis.com/gmail/v1/users/me/messages", headers=headers
-    )
-    return res.json()
