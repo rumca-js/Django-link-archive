@@ -615,6 +615,7 @@ class UpdateJobsProcessor(GenericJobsProcessor):
     def get_supported_jobs(self):
         return [
             BackgroundJob.JOB_LINK_UPDATE_DATA,
+            BackgroundJob.JOB_LINK_RESET_DATA,
             BackgroundJob.JOB_LINK_DOWNLOAD_SOCIAL,
         ]
 
