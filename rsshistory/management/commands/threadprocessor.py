@@ -100,7 +100,7 @@ class Command(BaseCommand):
 
             if not more_jobs:
                 print(f"{workspace}/{process}/{thread}: Waiting")
-                time.sleep(10)  # 10 sec
+                time.sleep(1)  # 1 sec
 
             if errors:
                 print(f"{workspace}/{process}/{thread}: Leaving because of errors")
@@ -167,7 +167,7 @@ class Command(BaseCommand):
                                                                      process,
                                                                      check_memory)
             if not more_jobs_workspace:
-                time.sleep(30)  # 30 sec
+                time.sleep(1)  # 1 sec
             else:
                 print(f"{workspace}/{process}/{thread}: More jobs to do")
 
